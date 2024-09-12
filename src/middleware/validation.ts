@@ -11,10 +11,21 @@ const handleValidationErrors = async(req: Request, res: Response, next: NextFunc
 
 
 export const validateMyUserRequest = [
-    body("name").isString().notEmpty().withMessage("Name must be a string"),
+    body("name").isString().notEmpty().withMessage("Name is required"),
     body("addressLine1").isString().notEmpty().withMessage("addressLine1 must be a string"),
     body("city").isString().notEmpty().withMessage("city must be a string"),
     body("country").isString().notEmpty().withMessage("country must be a string"),
+    handleValidationErrors,    
+]
+export const validateMyRestaurantRequest = [
+    body("restaurantName").isString().notEmpty().withMessage("restaurantName is required"),
+    body("deliveryPrice").isFloat({min: 0}).notEmpty().withMessage("deliveryPrice must be a positive number"),
+    body("estimatedDeliveryTime").isInt({min: 0}).withMessage("Estimated delivery time must be a positive integer"),
+    body("city").isString().notEmpty().withMessage("city must be a string"),
+    body("country").isString().notEmpty().withMessage("country must be a string"),
+    body("cuisines").isArray().withMessage("Cuisines must be an array").not().isEmpty().withMessage("Cuisines array cannot be empty"),
+    body("menuItems").isArray().withMessage("Menu Items is required"),
+    body("menuItems.*.price").isFloat({min: 0}).withMessage("Menu Item price is required and must be a positive number"),
+    
     handleValidationErrors,
-
 ]

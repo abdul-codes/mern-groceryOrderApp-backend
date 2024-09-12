@@ -21,7 +21,8 @@ export const jwtCheck = auth({
     issuerBaseURL: process.env.AUTH0_ISSUER_BASE_URL,
     tokenSigningAlg: 'RS256',
 });
-2
+
+
 export const jwtParse = async (req: AuthRequest, res: Response, next: NextFunction) => {
     const { authorization } = req.headers
 
@@ -31,7 +32,7 @@ export const jwtParse = async (req: AuthRequest, res: Response, next: NextFuncti
     }
     // authorization contains bearer and 73777374743444434, 
     //so splilt first and get the token as the index 1
-    const token = authorization.split("")[1]
+    const token = authorization.split(" ")[1]
     try {
         const decoded = jwt.decode(token) as jwt.JwtPayload
         const auth0Id = decoded.sub

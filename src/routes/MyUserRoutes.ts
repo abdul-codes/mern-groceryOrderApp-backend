@@ -7,7 +7,10 @@ import { validateMyUserRequest } from "../middleware/validation"
 const router = express.Router()
 
 // api/my/user
+router.get("/", jwtCheck, jwtParse, (req, res) => {
 
+    MyUserController.getCurrentUser(req as AuthRequest, res)
+})
 router.post("/", jwtCheck, MyUserController.createCurrentUser)
 router.put("/", jwtCheck, jwtParse, (req, res) => {
 
