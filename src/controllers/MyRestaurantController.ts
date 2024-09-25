@@ -2,23 +2,51 @@ import { Request, Response } from "express";
 import Restaurant from "../models/restaurant";
 import { AuthRequest } from "../types";
 import mongoose from "mongoose";
-import cloudinary from "cloudinary"
+
+import fs, { rmSync } from "fs";
+import cloudinary from "../utils/cloudinary";
+
+// Test before implementing
+// const testCloudinaryUpload = async () => {
+//   try {
+//     const filePath = "../backend/assets/casemiro.jpg"; // Replace with your test image path
+//     const file = fs.readFileSync(filePath);
+//     const base64Image = Buffer.from(file).toString("base64");
+//     const dataURI = `data:image/jpg;base64,${base64Image}`;
+
+//     const uploadResponse = await cloudinary.uploader.upload(dataURI);
+//     console.log("Cloudinary upload response:", uploadResponse);
+//   } catch (error) {
+//     console.error("Error uploading to Cloudinary:", error);
+//   }
+// };
+
+// testCloudinaryUpload();
 
 
-const createMyRestaurant =  async (req: AuthRequest, res: Response) => {
+const createMyRestaurant = async (req: AuthRequest, res: Response) => {
     try {
-        const existingRestaurant  = await Restaurant.find({user: req.userId})
+        const existingRestaurant = await Restaurant.findOne({ user: req.userId })
         if (existingRestaurant) {
-            res.status(409).json({message: "User restaurant already exists"})
+            return res.status(409).json({ message: "User restaurant already exists" })
         }
-        const image = req.file as Express.Multer.File
-        const base64Image = Buffer.from(image.buffer).toString()
-        const dataURI = `data: ${image.mimetype};base64, ${base64Image}`
-        const uploadReponse = await cloudinary.v2.uploader.upload(dataURI)
+        console.log("No existing restaurant found, proceeding");
 
-        const restaurant  = new Restaurant(req.body) 
-        restaurant.imageUrl = uploadReponse.url
-        restaurant.user  = new mongoose.Types.ObjectId(req.userId)
+        // const image = req.file as Express.Multer.File
+        // if (!image) {
+        //     console.log("No image file found in the request");
+        //     return res.status(400).json({ message: "Image file is required" })
+        // }
+
+        // const base64Image = Buffer.from(image.buffer).toString("base64")
+        // const dataURI = `data:${image.mimetype};base64,${base64Image}`
+        // const uploadResponse = await cloudinary.uploader.upload(dataURI)
+        // console.log("Image uploaded to Cloudinary:", uploadResponse.url);
+
+        const imageUrl = await uploadImage(req.file as Express.Multer.File)
+        const restaurant = new Restaurant(req.body)
+        restaurant.imageUrl = imageUrl
+        restaurant.user = new mongoose.Types.ObjectId(req.userId)
         restaurant.lastUpdated = new Date()
         await restaurant.save()
         res.status(201).send(restaurant)
@@ -26,8 +54,63 @@ const createMyRestaurant =  async (req: AuthRequest, res: Response) => {
     } catch (error) {
         console.log(error);
         res.status(500).json("Something went wrong")
-        
+
     }
 }
 
-export default {createMyRestaurant}
+const getMyRestaurant = async (req: AuthRequest, res: Response) => {
+
+    try {
+        const restaurant = await Restaurant.findOne({ user: req.userId })
+        if (!restaurant) {
+            return res.status(404).json({ messsage: "Restaurant not found" })
+        }
+        res.json(restaurant)
+    } catch (error) {
+        console.log("getRestaurant Error", error);
+        res.status(500).json({ message: "Error fetching restaurant" });
+
+    }
+}
+
+const updateMyRestaurant = async (req: AuthRequest, res: Response) => {
+    try {
+        const restaurant = await Restaurant.findOne({ user: req.userId })
+        if (!restaurant) {
+            return res.status(404).json({ message: "Restaurant not found" })
+        }
+
+        restaurant.restaurantName = req.body.restaurantName
+        restaurant.city = req.body.city
+        restaurant.country = req.body.country
+        restaurant.deliveryPrice = req.body.deliveryPrice
+        restaurant.estimatedDeliveryTime = req.body.estimatedDeliveryTime
+        restaurant.cuisines = req.body.cuisines
+        restaurant.menuItems = req.body.menuItems
+        restaurant.lastUpdated = new Date()
+
+        if (req.file) {
+            const imageUrl = await uploadImage(req.file as Express.Multer.File)
+            restaurant.imageUrl = imageUrl
+        }
+
+        await restaurant.save()
+        res.status(200).send(restaurant)
+
+    } catch (error) {
+        console.log("Update error", error);
+        
+        res.status(500).json({ message: "Something went wrong" })
+    }
+}
+
+const uploadImage = async (file: Express.Multer.File) => {
+    const image = file
+    const base64Image = Buffer.from(image.buffer).toString("base64")
+    const dataURI = `data:${image.mimetype};base64,${base64Image}`
+
+    const uploadReponse = await cloudinary.uploader.upload(dataURI)
+    return uploadReponse.url
+}
+
+export default { createMyRestaurant, getMyRestaurant, updateMyRestaurant }

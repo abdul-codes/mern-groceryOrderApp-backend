@@ -23,8 +23,12 @@ interface UserRequestBody {
 export interface AuthRequest extends Request {
     userId: string;
     auth0Id: string;
-    body: UserRequestBody
 }
+// export interface AuthRequest extends Request {
+//     userId: string;
+//     auth0Id: string;
+//     body: UserRequestBody
+// }
     //  {
     //     name?: string;
     //     addressLine1?: string;

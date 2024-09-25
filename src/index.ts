@@ -1,23 +1,26 @@
-import express, { Request, Response } from "express"
+import express, { NextFunction, Request, Response } from "express"
 import cors from "cors"
 import connectDB from "./config/db"
 import dotenv from "dotenv"
 import "dotenv/config";
 import {v2 as cloudinary} from "cloudinary"
 import MyUserRoutes from "./routes/MyUserRoutes"
+import MyRestaurantRoutes from "./routes/MyRestaurantRoute"
 
 dotenv.config()
 
 const port = process.env.PORT || 7000
 connectDB()
 
-cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_SECRET,
-    api_secret: process.env.CLOUDINARY_API_SECRET
-})
 const app = express()
 app.use(cors())
+// Middleware to log requests
+app.use((req: Request, res: Response, next: NextFunction) => {
+    console.log(`${req.method} ${req.url}`);
+    console.log("Request Body:", req.body);
+    next();
+  });
+  
 app.use(express.json())
 
 app.get("/health", async (req: Request, res: Response) => {
@@ -25,7 +28,18 @@ app.get("/health", async (req: Request, res: Response) => {
 })
 
 app.use("/api/my/user", MyUserRoutes)
+app.use("/api/my/restaurant", MyRestaurantRoutes)
 
+// Middleware to log responses
+app.use((req: Request, res: Response, next: NextFunction) => {
+    const oldSend = res.send;
+    res.send = function (data) {
+      console.log("Response Body:", data)
+      res.send = oldSend;
+      return res.send(data);
+    };
+    next();
+  });
 app.listen(port, () => {
     console.log("Server started on port 7000");
 
