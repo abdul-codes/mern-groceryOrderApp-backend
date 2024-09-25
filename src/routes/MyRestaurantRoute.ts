@@ -1,8 +1,8 @@
 import express from "express";
-import MyRestaurantController from "../controllers/MyRestaurantController";
 import multer from "multer";
 import { AuthRequest } from "../types";
 import { jwtCheck, jwtParse } from "../middleware/auth";
+import MyRestaurantController from "../controllers/MyRestaurantController";
 
 const router = express.Router()
 const storage = multer.memoryStorage()

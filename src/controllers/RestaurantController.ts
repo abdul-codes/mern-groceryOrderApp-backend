@@ -38,3 +38,6 @@ const searchRestaurants = async (req:AuthRequest, res: Response) => {
         
     }
 }
+
+
+export default {searchRestaurants}
