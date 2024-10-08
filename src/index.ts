@@ -13,7 +13,10 @@ const port = process.env.PORT || 8000
 connectDB()
 
 const app = express()
-app.use(cors())
+const corsOptions = {
+  origin: process.env.FRONTEND_URL || 'https://mern-groceryorderapp-frontend.onrender.com'
+}
+app.use(cors(corsOptions))
 // Middleware to log requests
 app.use((req: Request, res: Response, next: NextFunction) => {
   console.log(`${req.method} ${req.url}`);
