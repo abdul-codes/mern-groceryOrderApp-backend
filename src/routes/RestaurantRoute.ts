@@ -6,16 +6,16 @@ import { AuthRequest } from "../types";
 const router = express.Router()
 
 
-// router.get(
-//     "/:retaurantId", 
-//     param("retaurantId")
-//     .isString()
-//     .trim()
-//     .notEmpty()
-//     .withMessage("RestaurantId must be a valid string"),
-//     (req, res) => RestaurantController.getRestaurant(req as AuthRequest, res)
+router.get(
+    "/:retaurantId", 
+    param("retaurantId")
+    .isString()
+    .trim()
+    .notEmpty()
+    .withMessage("RestaurantId must be a valid string"),
+    (req, res) => RestaurantController.getRestaurant(req as AuthRequest, res)
 
-// )
+)
 
 // /api/restaurant/search/london
 
