@@ -33,7 +33,7 @@ const createCurrentUser = async (req: Request, res: Response) => {
   }
 }
 
-const updateCurrentUser = async (req: AuthRequest, res: Response) => {
+const updateCurrentUser = async (req: Request, res: Response) => {
   try {
     const { name, addressLine1, country, city } = req.body
 
@@ -67,7 +67,7 @@ const updateCurrentUser = async (req: AuthRequest, res: Response) => {
   }
 }
 
-const getCurrentUser = async (req: AuthRequest, res: Response) => {
+const getCurrentUser = async (req: Request, res: Response) => {
   try {
     const currentUser = await User.findOne({ _id: req.userId })
     if (!currentUser) {

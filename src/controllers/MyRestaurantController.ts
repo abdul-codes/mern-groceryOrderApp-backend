@@ -24,7 +24,7 @@ import cloudinary from "../utils/cloudinary";
 // testCloudinaryUpload();
 
 
-const createMyRestaurant = async (req: AuthRequest, res: Response) => {
+const createMyRestaurant = async (req: Request, res: Response) => {
     try {
         const existingRestaurant = await Restaurant.findOne({ user: req.userId })
         if (existingRestaurant) {
@@ -58,7 +58,7 @@ const createMyRestaurant = async (req: AuthRequest, res: Response) => {
     }
 }
 
-const getMyRestaurant = async (req: AuthRequest, res: Response) => {
+const getMyRestaurant = async (req: Request, res: Response) => {
 
     try {
         const restaurant = await Restaurant.findOne({ user: req.userId })
@@ -73,7 +73,7 @@ const getMyRestaurant = async (req: AuthRequest, res: Response) => {
     }
 }
 
-const updateMyRestaurant = async (req: AuthRequest, res: Response) => {
+const updateMyRestaurant = async (req: Request, res: Response) => {
     try {
         const restaurant = await Restaurant.findOne({ user: req.userId })
         if (!restaurant) {

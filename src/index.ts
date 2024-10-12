@@ -6,6 +6,7 @@ import "dotenv/config";
 import MyUserRoutes from "./routes/MyUserRoutes"
 import MyRestaurantRoutes from "./routes/MyRestaurantRoute"
 import RestaurantRoute from "./routes/RestaurantRoute"
+import { AuthRequest } from "./types";
 
 dotenv.config()
 
@@ -18,7 +19,7 @@ const corsOptions = {
 }
 app.use(cors(corsOptions))
 // Middleware to log requests
-app.use((req: Request, res: Response, next: NextFunction) => {
+app.use((req: AuthRequest, res: Response, next: NextFunction) => {
   console.log(`${req.method} ${req.url}`);
   console.log("Request Body:", req.body);
   next();

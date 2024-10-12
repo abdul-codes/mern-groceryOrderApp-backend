@@ -15,17 +15,21 @@ const upload = multer({
 
 // api/my/restaurant
 
-router.get("/",  jwtCheck, jwtParse, (req, res) => {
-    MyRestaurantController.getMyRestaurant(req as AuthRequest, res)
-})
-router.put("/", upload.single("imageFile"), jwtCheck, jwtParse, (req, res) => {
-    MyRestaurantController.updateMyRestaurant(req as AuthRequest, res)
-})
-router.post("/", upload.single("imageFile"), jwtCheck, jwtParse, (req, res) => {
-    MyRestaurantController.createMyRestaurant(req as AuthRequest, res)
-})
-// router.post("/", upload.single("imageFile"), (req: AuthRequest, res) => {
-//     MyRestaurantController.createMyRestaurant(req, res);
-// });
 
+router.get("/", jwtCheck, jwtParse, MyRestaurantController.getMyRestaurant);
+
+
+router.put("/", upload.single("imageFile"), jwtCheck, jwtParse, MyRestaurantController.updateMyRestaurant)
+
+
+router.post("/", upload.single("imageFile"), jwtCheck, jwtParse, MyRestaurantController.createMyRestaurant)
+
+// router.post("/", upload.single("imageFile"), (req: AuthRequest, res) => {
+    //     MyRestaurantController.createMyRestaurant(req, res);
+    // });
+    
+    // mistake of authRequest
+    // router.post("/", upload.single("imageFile"), jwtCheck, jwtParse, (req, res) => {
+    //     MyRestaurantController.createMyRestaurant(req as AuthRequest, res)
+    // })
 export default router
