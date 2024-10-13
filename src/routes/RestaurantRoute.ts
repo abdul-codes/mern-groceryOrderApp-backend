@@ -6,8 +6,8 @@ const router = express.Router()
 
 
 router.get(
-    "/:retaurantId", 
-    param("retaurantId")
+    "/:restaurantId", 
+    param("restaurantId")
     .isString()
     .trim()
     .notEmpty()
