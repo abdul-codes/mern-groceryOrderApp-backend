@@ -10,4 +10,6 @@ router.post(
   jwtParse,
   OrderController.createCheckoutSession
 );
+
+router.post("/checkout/webhook", OrderController.stripewebhookHandler)
 export default router;

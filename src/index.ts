@@ -11,7 +11,7 @@ import OrderRoute from "./routes/OrderRoute";
 
 dotenv.config();
 
-const port = process.env.PORT || 8000;
+const port = process.env.PORT || 8000
 connectDB();
 
 const app = express();
@@ -21,14 +21,12 @@ const corsOptions = {
     "https://mern-groceryorderapp-frontend.onrender.com",
 };
 app.use(cors(corsOptions));
-// Middleware to log requests
-app.use((req: AuthRequest, res: Response, next: NextFunction) => {
-  console.log(`${req.method} ${req.url}`);
-  console.log("Request Body:", req.body);
-  next();
-});
 
-app.use(express.json());
+app.use("/api/order/checkout/webhook", express.raw({type: "*/*"}))
+app.use(express.json())
+
+ 
+
 
 app.get("/health", async (req: Request, res: Response) => {
   res.send({ message: "Health OK!" });
@@ -49,6 +47,25 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   };
   next();
 });
+// Response logging middleware
+// app.use((req: Request, res: Response, next: NextFunction) => {
+//   // Don't log webhook responses as they might contain sensitive data
+//   if (!req.path.includes('/webhook')) {
+//     const oldSend = res.send;
+//     res.send = function (data) {
+//       console.log("Response Body:", data);
+//       res.send = oldSend;
+//       return res.send(data);
+//     };
+//   }
+//   next();
+// });
+// error handling middleware
+// app.use((err, req, res, next) => {
+//   console.error(err.stack);
+//   res.status(500).json({ error: err.message });
+// });
+
 app.listen(port, () => {
   console.log("Server started on port 8000");
 });
