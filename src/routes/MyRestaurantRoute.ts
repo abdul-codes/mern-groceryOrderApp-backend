@@ -8,15 +8,18 @@ const router = express.Router()
 const storage = multer.memoryStorage()
 const upload = multer({
     storage: storage,
-    limits: {
+    limits: { 
         fileSize: 5 * 1024 * 1024 //5mb
     }
 })
 
 // api/my/restaurant
 
+router.get("/order", jwtCheck, jwtParse, MyRestaurantController.getMyRestaurant)
 
 router.get("/", jwtCheck, jwtParse, MyRestaurantController.getMyRestaurant);
+
+router.patch("/order/:orderId/status", jwtCheck, jwtParse, MyRestaurantController.updateOrderStatus)
 
 
 router.put("/", upload.single("imageFile"), jwtCheck, jwtParse, MyRestaurantController.updateMyRestaurant)

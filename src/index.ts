@@ -37,6 +37,12 @@ app.use("/api/my/restaurant", MyRestaurantRoutes);
 app.use("/api/restaurant", RestaurantRoute);
 app.use("/api/order/", OrderRoute);
 
+// app.ts
+// app.use((req, res, next) => {
+//   console.log(`${req.method} ${req.path}`);
+//   next();
+// });
+
 // Middleware to log responses
 app.use((req: Request, res: Response, next: NextFunction) => {
   const oldSend = res.send;
