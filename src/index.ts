@@ -8,6 +8,7 @@ import MyRestaurantRoutes from "./routes/MyRestaurantRoute";
 import RestaurantRoute from "./routes/RestaurantRoute";
 import { AuthRequest } from "./types";
 import OrderRoute from "./routes/OrderRoute";
+import compression from "compression"
 
 dotenv.config();
 
@@ -22,6 +23,7 @@ const corsOptions = {
 };
 app.use(cors(corsOptions));
 
+app.use(compression())
 app.use("/api/order/checkout/webhook", express.raw({type: "*/*"}))
 app.use(express.json())
 

@@ -1,10 +1,10 @@
-import { Response } from "express";
+import { Response, Request } from "express";
 import { AuthRequest } from "../types";
 import Restaurant from "../models/restaurant";
 
 
 
-const getRestaurant = async (req: AuthRequest, res: Response) => {
+const getRestaurant = async (req: Request, res: Response) => {
     try {
         const restaurantId = req.params.restaurantId
         const restaurant =  await Restaurant.findById(restaurantId)
