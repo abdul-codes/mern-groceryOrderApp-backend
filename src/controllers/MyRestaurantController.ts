@@ -6,6 +6,7 @@ import mongoose from "mongoose";
 import fs, { rmSync } from "fs";
 import cloudinary from "../utils/cloudinary";
 import Order from "../models/order";
+import { invalidateRestaurantCache } from "../utils/cache";
 
 // Test before implementing
 // const testCloudinaryUpload = async () => {
@@ -125,6 +126,7 @@ const createMyRestaurant = async (req: Request, res: Response) => {
     restaurant.user = new mongoose.Types.ObjectId(req.userId);
     restaurant.lastUpdated = new Date();
     await restaurant.save();
+    await invalidateRestaurantCache();
     res.status(201).send(restaurant);
   } catch (error) {
     console.log(error);
@@ -167,6 +169,7 @@ const updateMyRestaurant = async (req: Request, res: Response) => {
     }
 
     await restaurant.save();
+    await invalidateRestaurantCache();
     res.status(200).send(restaurant);
   } catch (error) {
     console.log("Update error", error);

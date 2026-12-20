@@ -16,6 +16,8 @@ TypeScript · Node.js · Express · MongoDB · Stripe · Auth0 · Cloudinary
 - **Orders with Stripe Checkout** — creates an order, builds Stripe line items from menu items, opens a Checkout Session, and attaches the order ID to the session metadata.
 - **Signed Stripe webhook** — `POST /api/order/checkout/webhook` mounts the raw request body, verifies the `stripe-signature` with `stripe.webhooks.constructEvent`, then marks the order `paid` and stores the paid amount.
 - **Order fulfilment** — restaurant owners list their incoming orders and update status (`placed → paid → inProgress → outForDelivery → delivered`).
+- **Redis read caching** — public restaurant details (5-min TTL) and search results (60-sec TTL) are served from Redis, with every `restaurant:*` key invalidated when an owner creates or updates their restaurant. Cache read/write errors are caught and logged so the API falls back to MongoDB instead of failing.
+- **Tested** — Vitest suite covers cache get/set, TTLs, fail-open behaviour, key invalidation, restaurant detail/search controllers and the Stripe webhook handler (signature verification, paid transition, invalid signature, missing order).
 - **API hardening** — request validation with `express-validator`, gzip compression, CORS scoped to the frontend origin.
 
 ---
@@ -31,7 +33,8 @@ TypeScript · Node.js · Express · MongoDB · Stripe · Auth0 · Cloudinary
 | Auth | Auth0 JWT (`express-oauth2-jwt-bearer`) |
 | File uploads | Multer + Cloudinary |
 | Validation | express-validator |
-| Cache client | Redis client helper (`src/utils/redis.ts`) |
+| Cache | Redis (`redis` v6 client) for restaurant/search reads |
+| Testing | Vitest |
 | Deployment | Docker (`Dockerfile`) |
 
 ---
@@ -45,8 +48,9 @@ src/
 ├── middleware/      # JWT verification, validation, multer upload
 ├── models/          # User, Restaurant, Order (Mongoose schemas)
 ├── routes/          # /api/my/user, /api/my/restaurant, /api/restaurant, /api/order
-├── utils/           # Redis client, Cloudinary config
+├── utils/           # Redis client (lazy connect), cache helpers, Cloudinary config
 └── index.ts         # app entry point
+tests/               # Vitest unit tests (cache, restaurant controller, Stripe webhook)
 ```
 
 ---
@@ -125,7 +129,24 @@ Create a `.env` file:
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret |
-| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | Optional Redis connection for the client helper |
+| `REDIS_URL` | Redis connection string (e.g. `redis://localhost:6379`). Alternatively set `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` — Redis is optional and the API falls back to MongoDB when unset |
+
+### Caching
+
+| Key | TTL | Invalidated by |
+| --- | --- | --- |
+| `restaurant:detail:<restaurantId>` | 300 s | `POST /api/my/restaurant`, `PUT /api/my/restaurant` |
+| `restaurant:search:<city>:<query>:<cuisines>:<sort>:<page>` | 60 s | same — all `restaurant:*` keys are scanned and deleted |
+
+The Redis client connects lazily on the first cache operation. Any connection or command error is logged and treated as a cache miss.
+
+### Tests
+
+```bash
+npm test
+```
+
+Runs the Vitest suite in `tests/` — no database, Redis server or Stripe account needed (all external clients are mocked). Covers cache helpers (hit/miss, TTL, fail-open, invalidation), the restaurant controller (cached reads, DB miss, pagination, sort allow-list, empty city) and the Stripe webhook (valid signature marks an order paid, invalid signature → 400, unrelated events acknowledged, unknown order → 404).
 
 ### Docker
 
